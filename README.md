@@ -35,10 +35,14 @@ flowchart LR
 
 ![pandas contre Spark selon le volume](reports/figures/benchmark.png)
 
-- **Qualité identique** : mêmes 465 157 connexions après nettoyage, F1 de 0,984 contre 0,985.
+- **Qualité identique** : mêmes 465 157 connexions après nettoyage, F1 de 0,983 à 0,984 selon l'exécution, contre 0,985 sans Spark.
 - **Petit fichier** : Spark est plus lent (13 s contre 10 s).
 - **Gros volume** : il continue quand pandas manque de mémoire.
 - **Panne** : un worker coupé pendant le direct, et les prédictions continuent.
+
+Le modèle fait presque les mêmes erreurs avec ou sans Spark. La seule confusion notable est DoS avec DDoS : un flux isolé ne dit pas combien de machines attaquent.
+
+![Matrices de confusion sans et avec Spark](reports/figures/confusion_sans_avec_spark.png)
 
 Une mesure par point, avec tous les conteneurs sur une machine de 4 cœurs.
 
@@ -77,8 +81,8 @@ cd detection-intrusion-5g-spark-projet-big-data
 ## Contenu
 | Fichier | Rôle | Étape du cours |
 |---|---|---|
-| `notebooks/01_traitement_et_ml.ipynb` | exploration, nettoyage, 6 algorithmes comparés | W2 |
-| `notebooks/02_spark.ipynb` | RDD, même traitement en DataFrame, MLlib, cluster | W3, W4 |
+| `notebooks/01_traitement_et_ml.ipynb` | types de données, nettoyage, 6 algorithmes comparés, matrices de confusion | W2 |
+| `notebooks/02_spark.ipynb` | RDD et MapReduce, évaluation paresseuse, shuffle, partitions, cache, Parquet, Spark SQL, MLlib, matrices de confusion | W3, W4 |
 | `src/benchmark.py` | pandas contre Spark, 1 ou 2 workers | W4 |
 | `src/00_index_elastic.py` | index à 3 shards + 1 réplique, sur 3 nœuds | W5, W6 |
 | `src/02_trafic_live.py`, `src/03_scoring_streaming.py` | trafic rejoué en direct, prédiction par Spark Streaming | |

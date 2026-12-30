@@ -21,6 +21,17 @@ print(brut.shape, f"lu en {t.s:.1f} s"); brut.head(3)
 display(brut.groupby(["attack_category", "attack_type"]).size().rename("flux").to_frame())
 print("Valeurs manquantes :", int(brut.isna().sum().sum()), "| service inconnu ('-') :", f"{(brut.service=='-').mean():.0%}")
 # %% [markdown]
+# ### Les types de données
+# Le type informatique ne suffit pas : un port est un entier, mais le port 443 n'est pas « plus grand » que le port 80. On classe donc par **sens**.
+# %%
+TYPES = {"identifiant": ["uid", "src_ip", "dst_ip", "src_port", "dst_port"], "quantité": VOLUMES, "catégorie": ["proto", "service", "conn_state", "ip_proto"],
+         "oui / non": DRAPEAUX, "texte codé": ["history"], "étiquette": ["attack_category", "attack_type", "traffic_type"]}
+assert sorted(c for v in TYPES.values() for c in v) == sorted(brut.columns)
+display(pd.DataFrame([{"colonne": c, "sens": t, "type pandas": str(brut[c].dtype), "valeurs distinctes": brut[c].nunique(), "exemple": brut[c].iloc[0]} for t, v in TYPES.items() for c in v]).set_index("colonne"))
+brut[VOLUMES].describe(percentiles=[.5, .99]).T[["mean", "50%", "99%", "max"]].round(1)
+# %% [markdown]
+# La médiane et le maximum sont séparés par plusieurs ordres de grandeur : c'est ce qui justifie le logarithme plus bas.
+#
 # ## 2. Contrôle qualité : quatre pièges
 # %%
 tc = brut[brut.dst_ip == VICTIME]
@@ -51,6 +62,21 @@ R["prep"] = {"secondes": t.s, "connexions": len(df), "fond": int(df.fond.sum()),
 assert not set(train.part) & set(test.part)
 display(pd.concat({"train": train.attack_category.value_counts(), "live": live.attack_category.value_counts(), "test": test.attack_category.value_counts()}, axis=1))
 TRAITE.mkdir(parents=True, exist_ok=True); df.to_parquet(TRAITE / "flux_pandas.parquet"); R["prep"]
+# %% [markdown]
+# ### Ce que le nettoyage change, en images
+# %%
+distincts = pd.concat([train, live, test])
+etapes_ = {"Fichier d'origine": len(brut), "Point de capture côté abonnés": int(brut.src_ip.isin(ABONNES).sum()), "Une ligne par connexion": len(df),
+           "Sans le trafic de fond": int((~df.fond).sum()), "Flux distincts": len(distincts)}
+fig, ax = plt.subplots(figsize=(8, 2.8)); barres(ax, list(etapes_), list(etapes_.values()), "{:,.0f}", xlim=(0, len(brut) * 1.2)); ax.set_title("Lignes restantes après chaque étape"); fig.savefig(FIG / "nettoyage.png"); plt.show()
+fig, axs = plt.subplots(1, 2, figsize=(10, 3), gridspec_kw={"wspace": .35})
+for ax, d, t in [(axs[0], brut, "Avant nettoyage"), (axs[1], distincts, "Après nettoyage")]:
+    v = d.attack_category.value_counts(normalize=True).reindex(["dos", "ddos", "web", "probe", "benign", "bruteforce"]); barres(ax, v.index, v.values, "{:.1%}", xlim=(0, .5)); ax.set_title(t)
+fig.savefig(FIG / "familles.png"); plt.show()
+fig, axs = plt.subplots(1, 2, figsize=(10, 2.8))
+axs[0].hist(distincts.src_ip_bytes, bins=12, color=BLEU, rwidth=.92); axs[0].set_title("Octets envoyés, valeurs brutes")
+axs[1].hist(distincts.log_src_ip_bytes, bins=12, color=BLEU, rwidth=.92); axs[1].set_title("Octets envoyés, après logarithme"); axs[0].set_ylabel("flux")
+fig.savefig(FIG / "logarithme.png"); plt.show()
 # %% [markdown]
 # ## 4. Entraînement et comparaison
 # Métrique principale : le **F1 macro**, qui donne le même poids à chaque famille. L'exactitude seule serait trompeuse.
@@ -95,11 +121,31 @@ R["cv"] = {n: [float(np.mean(v)), float(np.std(v))] for n, v in cv.items()}; R["
 fig, ax = plt.subplots(figsize=(7, 3)); barres(ax, res.index, res.f1_macro, xlim=(0, 1.1)); ax.set_title("F1 macro sur le test, 6 familles"); fig.savefig(FIG / "ml_comparaison.png"); plt.show()
 best = res.index[0]; p, pr = fits[best]; R["meilleur"] = best
 print(best); print(classification_report(yte, pr, target_names=CLASSES, digits=3)); R["par_classe"] = classification_report(yte, pr, target_names=CLASSES, output_dict=True)
-cm = confusion_matrix(yte, pr, normalize="true"); R["confusion"] = cm.tolist()
+cm = confusion_matrix(yte, pr, normalize="true"); R["confusion"] = cm.tolist(); R["confusion_nombres"] = confusion_matrix(yte, pr).tolist()
+display(pd.DataFrame(R["confusion_nombres"], index=pd.Index(CLASSES, name="réel"), columns=pd.Index(CLASSES, name="prédit")))
 fig, ax = plt.subplots(figsize=(5.4, 4.4)); ax.imshow(cm, cmap="Blues", vmin=0, vmax=1.2); ax.set_xticks(range(6), CLASSES, rotation=30); ax.set_yticks(range(6), CLASSES); ax.tick_params(length=0)
 for i in range(6):
-    for j in range(6): ax.text(j, i, f"{cm[i,j]:.0%}", ha="center", va="center", color="white" if cm[i, j] > .6 else "#191919")
+    for j in range(6): ax.text(j, i, pct(cm[i, j]), ha="center", va="center", color="white" if cm[i, j] > .6 else "#191919")
 ax.set_xlabel("famille prédite"); ax.set_ylabel("famille réelle"); ax.set_title(f"Matrice de confusion, {best}"); fig.savefig(FIG / "confusion.png"); plt.show()
+# %% [markdown]
+# **Comment la lire.** Une ligne = la vraie famille, une colonne = la réponse du modèle. La diagonale contient les bonnes réponses.
+# Le **rappel** se lit sur une ligne (part des vrais `dos` retrouvés), la **précision** sur une colonne (part de vrais `dos` parmi les flux annoncés `dos`).
+#
+# ### Les matrices des 6 algorithmes
+# %%
+fig, axs = plt.subplots(2, 3, figsize=(13, 9.6))
+for k, (ax, nom) in enumerate(zip(axs.flat, res.index)):
+    c = confusion_matrix(yte, fits[nom][1], normalize="true"); R.setdefault("confusions", {})[nom] = c.tolist(); matrice(ax, c, CLASSES, nom, 8, y=k % 3 == 0)
+fig.supxlabel("famille prédite"); fig.supylabel("famille réelle"); fig.tight_layout(h_pad=2.5); fig.savefig(FIG / "confusion_6_modeles.png"); plt.show()
+# %% [markdown]
+# ### La question de l'opérateur : attaque ou normal ?
+# Les 6 familles sont ramenées à deux. Une **fausse alarme** (FP) fait perdre du temps, une **attaque manquée** (FN) est plus grave.
+# %%
+bin_ = []
+for nom in res.index:
+    vn, fp, fn_, vp = confusion_matrix(yte != 0, fits[nom][1] != 0).ravel()
+    bin_.append({"modèle": nom, "VP attaques détectées": vp, "FN attaques manquées": fn_, "FP fausses alarmes": fp, "VN normaux reconnus": vn, "précision": vp / (vp + fp), "rappel": vp / (vp + fn_), "fausses alarmes": fp / (fp + vn)})
+R["binaire"] = [{k: (v if isinstance(v, str) else float(v)) for k, v in x.items()} for x in bin_]; pd.DataFrame(bin_).set_index("modèle").round(4)
 # %% [markdown]
 # **Lecture.** Les confusions se concentrent entre `dos` et `ddos` : c'est logique, chaque flux d'un SYN flood est identique qu'il vienne
 # d'un seul abonné ou de deux. Un flux isolé ne contient pas l'information « combien de sources ».
