@@ -45,11 +45,16 @@ Une mesure par point, avec tous les conteneurs sur une machine de 4 cœurs.
 Dataset : [NetsLab-5GORAN-IDD](https://www.kaggle.com/datasets/netslabdemo/netslab-5g-oran-idd) (CC BY 4.0, Civciss et al., IEEE GLOBECOM 2025), fichier `Network_Dataset.csv`. Il est téléchargé par le script, pas inclus dans le dépôt.
 
 ## Lancer le projet
-Il faut Docker, avec au moins 12 Go de RAM alloués. Sous Windows, utiliser WSL2 ou Git Bash.
+Il faut Docker avec 12 Go de RAM alloués (8 Go minimum) et environ 15 Go de disque libre. Sous Windows, lancer les commandes dans un terminal Ubuntu (WSL2).
+
+```bash
+git clone https://github.com/maram0903/detection-intrusion-5g-spark-projet-big-data.git
+cd detection-intrusion-5g-spark-projet-big-data
+```
 
 | Étape | Commande | Durée indicative |
 |---|---|---|
-| 1. Télécharger les données, démarrer la pile, créer les dashboards | `./demo.sh installer` | selon la connexion |
+| 1. Télécharger les données, démarrer la pile, créer les dashboards | `./demo.sh installer` | 5 à 20 min selon la connexion |
 | 2. Exécuter les notebooks et entraîner le modèle v1 | `./demo.sh notebooks` | environ 5 min |
 | 3. Lancer le trafic en direct pendant 10 minutes | `./demo.sh live 10` | 10 min |
 | 4. Dans un autre terminal, après 3 ou 4 minutes de direct : réentraîner | `./demo.sh reentrainer` | environ 1 min 30 |
@@ -58,6 +63,15 @@ Il faut Docker, avec au moins 12 Go de RAM alloués. Sous Windows, utiliser WSL2
 - Kibana : http://localhost:5601/app/dashboards (rafraîchi toutes les 5 s)
 - Jupyter : http://localhost:8888 (jeton `projet5g`)
 - Spark : http://localhost:8080
+
+### En cas de problème
+| Symptôme | Solution |
+|---|---|
+| `Cannot connect to the Docker daemon` | Démarrer Docker Desktop et attendre qu'il soit prêt |
+| `docker: command not found` dans Ubuntu (WSL2) | Docker Desktop, Settings, Resources, WSL integration : activer Ubuntu |
+| Un conteneur s'arrête avec le code 137 | Mémoire insuffisante : augmenter la RAM allouée à Docker |
+| `port is already allocated` | Un autre programme utilise 5601, 8080, 8888, 9200 ou 4040 : le fermer |
+| Dashboard vide | Vérifier que `./demo.sh live` tourne et choisir « 15 dernières minutes » dans Kibana |
 
 ## Contenu
 | Fichier | Rôle | Étape du cours |
