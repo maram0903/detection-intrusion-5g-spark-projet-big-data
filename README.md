@@ -45,7 +45,7 @@ Une mesure par point, avec tous les conteneurs sur une machine de 4 cœurs.
 Dataset : [NetsLab-5GORAN-IDD](https://www.kaggle.com/datasets/netslabdemo/netslab-5g-oran-idd) (CC BY 4.0, Civciss et al., IEEE GLOBECOM 2025), fichier `Network_Dataset.csv`. Il est téléchargé par le script, pas inclus dans le dépôt.
 
 ## Lancer le projet
-Il faut Docker avec 12 Go de RAM alloués (8 Go minimum) et environ 15 Go de disque libre. Sous Windows, lancer les commandes dans un terminal Ubuntu (WSL2).
+Il faut Docker avec 12 Go de RAM alloués (8 Go minimum) et environ 15 Go de disque libre. Sous Ubuntu, installer Docker Engine puis ajouter son utilisateur au groupe `docker`. Sous Windows, lancer les commandes dans un terminal Ubuntu (WSL2).
 
 ```bash
 git clone https://github.com/maram0903/detection-intrusion-5g-spark-projet-big-data.git
@@ -68,6 +68,7 @@ cd detection-intrusion-5g-spark-projet-big-data
 | Symptôme | Solution |
 |---|---|
 | `Cannot connect to the Docker daemon` | Démarrer Docker Desktop et attendre qu'il soit prêt |
+| `permission denied` sur `docker.sock` (Ubuntu) | `sudo usermod -aG docker $USER`, puis redémarrer la session |
 | `docker: command not found` dans Ubuntu (WSL2) | Docker Desktop, Settings, Resources, WSL integration : activer Ubuntu |
 | Un conteneur s'arrête avec le code 137 | Mémoire insuffisante : augmenter la RAM allouée à Docker |
 | `port is already allocated` | Un autre programme utilise 5601, 8080, 8888, 9200 ou 4040 : le fermer |

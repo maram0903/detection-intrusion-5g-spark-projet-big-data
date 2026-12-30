@@ -11,8 +11,8 @@ case "${1:-aide}" in
     run python src/00_index_elastic.py; run python src/05_kibana.py ;;
   notebooks) for n in 01_traitement_et_ml 02_spark; do etape "$n"; run jupytext --to ipynb notebooks/$n.py; run jupyter nbconvert --to notebook --execute --inplace notebooks/$n.ipynb; done
     etape "Modele v1"; run python src/01_modele_initial.py ;;
-  live) etape "Scoring + trafic (${2:-10} min)"; rm -rf data/live_in data/live_tmp data/checkpoint; mkdir -p data/live_in
-    docker compose exec -d jupyter python src/03_scoring_streaming.py; run python src/02_trafic_live.py --minutes "${2:-10}" ;;
+  live) etape "Scoring + trafic (${2:-10} min)"; S="SESSION_LIVE=$(date +%Y%m%d-%H%M%S)"   # un dossier neuf par direct
+    docker compose exec -d -e "$S" jupyter python src/03_scoring_streaming.py --minutes "${2:-10}"; docker compose exec -T -e "$S" jupyter python src/02_trafic_live.py --minutes "${2:-10}" ;;
   reentrainer) run python src/04_reentrainer.py ;;
   arreter) docker compose down ;;
   *) echo "usage : ./demo.sh installer | notebooks | live [minutes] | reentrainer | arreter" ;;

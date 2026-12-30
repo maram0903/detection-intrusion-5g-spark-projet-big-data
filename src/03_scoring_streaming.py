@@ -45,6 +45,7 @@ def lot(df, i):
     log.info("lot traite", extra={"champs": {"lot": i, "flux": n, "alertes": att, "latence_s": round(t.s, 3), "version": v}})
 
 
-q = (spark.readStream.schema(SCHEMA).option("maxFilesPerTrigger", 10).json(str(RACINE / "data/live_in")).writeStream
-     .foreachBatch(lot).option("checkpointLocation", str(RACINE / "data/checkpoint")).trigger(processingTime="3 seconds").start())
-q.awaitTermination(a.minutes * 60 if a.minutes else None); q.stop(); spark.stop()
+(LIVE / "entree").mkdir(parents=True, exist_ok=True)
+q = (spark.readStream.schema(SCHEMA).option("maxFilesPerTrigger", 10).json(str(LIVE / "entree")).writeStream
+     .foreachBatch(lot).option("checkpointLocation", str(LIVE / "checkpoint")).trigger(processingTime="3 seconds").start())
+q.awaitTermination(a.minutes * 60 + 30 if a.minutes else None); q.stop(); spark.stop()

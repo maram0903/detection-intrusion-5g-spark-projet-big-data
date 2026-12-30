@@ -3,7 +3,7 @@ import argparse, itertools, pandas as pd, prep_pandas as prep
 from common import *
 a = argparse.ArgumentParser(); a.add_argument("--minutes", type=float, default=10); a.add_argument("--debit", type=int, default=80)
 a.add_argument("--graine", type=int, default=0); a = a.parse_args()
-log = journal("trafic_live", elastic=True); ENTREE = RACINE / "data/live_in"; TMP = RACINE / "data/live_tmp"
+log = journal("trafic_live", elastic=True); ENTREE = LIVE / "entree"; TMP = LIVE / "tmp"
 for x in (ENTREE, TMP): x.mkdir(parents=True, exist_ok=True)
 d = pd.read_parquet(TRAITE / "flux_pandas.parquet"); d = d[(d.part >= 60) & (d.part < 80)]
 d = d.drop(columns=[c for c in NUM + ["classe_port", "part"] if c not in DRAPEAUX]).sample(frac=1, random_state=a.graine)

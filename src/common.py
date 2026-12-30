@@ -6,6 +6,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 BRUT = RACINE / "data/raw/Network_Dataset.csv"
 TRAITE = RACINE / "data/processed"
+LIVE = RACINE / "data/live" / os.environ.get("SESSION_LIVE", "defaut")   # un dossier par session de direct
 MODELES = RACINE / "models"
 RAPPORTS = RACINE / "reports"
 ES_URL = os.environ.get("ES_URL", "http://localhost:9200")
