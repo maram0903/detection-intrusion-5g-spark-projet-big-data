@@ -1,0 +1,52 @@
+# Pile complete : Spark distribue (1 maitre + 2 workers), Elasticsearch distribue (3 noeuds), Kibana, Jupyter
+x-spark: &spark
+  build: { context: ., dockerfile: docker/Dockerfile }
+  image: projet5g-spark
+  volumes: [ ".:/app" ]
+x-es: &es
+  image: docker.elastic.co/elasticsearch/elasticsearch:8.19.3
+  ulimits: { nofile: { soft: 65536, hard: 65536 } }
+  environment: &esenv
+    cluster.name: projet5g
+    discovery.seed_hosts: es01,es02,es03
+    cluster.initial_master_nodes: es01,es02,es03
+    xpack.security.enabled: "false"      # demo locale uniquement
+    node.store.allow_mmap: "false"       # evite de regler vm.max_map_count sur l'hote
+    cluster.routing.allocation.disk.threshold_enabled: "false"
+    ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+services:
+  spark-master:
+    <<: *spark
+    command: /usr/local/lib/python3.12/site-packages/pyspark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master
+    ports: [ "127.0.0.1:8080:8080" ]
+  spark-worker-1: &worker
+    <<: *spark
+    command: /usr/local/lib/python3.12/site-packages/pyspark/bin/spark-class org.apache.spark.deploy.worker.Worker --cores 2 --memory 2g spark://spark-master:7077
+    depends_on: [ spark-master ]
+  spark-worker-2:
+    <<: *worker
+  jupyter:
+    <<: *spark
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --IdentityProvider.token=projet5g --notebook-dir=/app
+    environment: { SPARK_MASTER: "spark://spark-master:7077", ES_URL: "http://es01:9200", KIBANA_URL: "http://kibana:5601" }
+    ports: [ "127.0.0.1:8888:8888", "127.0.0.1:4040:4040" ]
+    depends_on: [ spark-master ]
+  es01:
+    <<: *es
+    environment: { <<: *esenv, node.name: es01 }
+    ports: [ "127.0.0.1:9200:9200" ]
+    volumes: [ "es01:/usr/share/elasticsearch/data" ]
+  es02:
+    <<: *es
+    environment: { <<: *esenv, node.name: es02 }
+    volumes: [ "es02:/usr/share/elasticsearch/data" ]
+  es03:
+    <<: *es
+    environment: { <<: *esenv, node.name: es03 }
+    volumes: [ "es03:/usr/share/elasticsearch/data" ]
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.3
+    environment: { ELASTICSEARCH_HOSTS: '["http://es01:9200","http://es02:9200","http://es03:9200"]', I18N_LOCALE: fr-FR, TELEMETRY_OPTIN: "false", TELEMETRY_ALLOWCHANGINGOPTINSTATUS: "false", SECURITY_SHOWINSECURECLUSTERWARNING: "false" }
+    ports: [ "127.0.0.1:5601:5601" ]
+    depends_on: [ es01, es02, es03 ]
+volumes: { es01: {}, es02: {}, es03: {} }

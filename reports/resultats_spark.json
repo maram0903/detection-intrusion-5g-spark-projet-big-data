@@ -1,0 +1,56 @@
+{
+ "prep": {
+  "secondes": 18.339245230000415,
+  "connexions": 465157,
+  "fond": 57668,
+  "train": 112944,
+  "live": 39432,
+  "test": 41429
+ },
+ "identique": {
+  "tailles_pandas": [
+   465157,
+   57668,
+   112944,
+   39432,
+   41429
+  ],
+  "tailles_spark": [
+   465157,
+   57668,
+   112944,
+   39432,
+   41429
+  ],
+  "ecart_relatif_max": 1.8774964106357615e-13
+ },
+ "ml": [
+  {
+   "modele": "Régression logistique",
+   "exactitude": 0.9575418185329118,
+   "f1_macro": 0.953762402416447,
+   "detection": 0.9959185730121939,
+   "fausses_alarmes": 0.03166378814047208,
+   "train_s": 27.62876687500011,
+   "predict_s": 2.163537438000276
+  },
+  {
+   "modele": "Arbre de décision",
+   "exactitude": 0.9770450650510512,
+   "f1_macro": 0.9790286446684044,
+   "detection": 0.9988662702811649,
+   "fausses_alarmes": 0.03281519861830743,
+   "train_s": 8.440593856000305,
+   "predict_s": 0.7218381170000612
+  },
+  {
+   "modele": "Random Forest",
+   "exactitude": 0.9781553983924304,
+   "f1_macro": 0.9841693231360713,
+   "detection": 0.9987403003124056,
+   "fausses_alarmes": 0.002302820955670697,
+   "train_s": 23.183210046000113,
+   "predict_s": 1.157248102000267
+  }
+ ]
+}

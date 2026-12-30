@@ -1,0 +1,9 @@
+{"moteur": "pandas", "copies": 1, "lignes_M": 1.7, "secondes": 10.0, "memoire_Go": 1.5}
+{"moteur": "pandas", "copies": 4, "lignes_M": 6.9, "secondes": 30.3, "memoire_Go": 3.4}
+{"moteur": "pandas", "copies": 8, "lignes_M": 13.8, "secondes": null, "echec": "memoire insuffisante (processus tue, code 137, limite 6 Go)"}
+{"moteur": "spark 4 coeurs (2 workers)", "copies": 1, "lignes_M": 1.7, "secondes": 13.1, "memoire_Go": null}
+{"moteur": "spark 4 coeurs (2 workers)", "copies": 4, "lignes_M": 6.9, "secondes": 22.2, "memoire_Go": null}
+{"moteur": "spark 4 coeurs (2 workers)", "copies": 8, "lignes_M": 13.8, "secondes": 29.6, "memoire_Go": null}
+{"moteur": "spark 4 coeurs (2 workers)", "copies": 16, "lignes_M": 27.6, "secondes": 43.4, "memoire_Go": null}
+{"moteur": "spark 2 coeurs (1 worker)", "copies": 4, "lignes_M": 6.9, "secondes": 23.8, "memoire_Go": null}
+{"moteur": "spark 2 coeurs (1 worker)", "copies": 8, "lignes_M": 13.8, "secondes": 39.4, "memoire_Go": null}

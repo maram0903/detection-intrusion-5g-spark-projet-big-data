@@ -1,0 +1,13 @@
+pyspark==4.0.*
+numpy==2.2.*
+pandas==2.2.3
+pyarrow==19.0.1
+scikit-learn==1.6.1
+xgboost-cpu==2.1.4
+lightgbm==4.6.0
+elasticsearch==8.19.*
+matplotlib==3.10.*
+jupyterlab==4.4.*
+jupytext==1.17.*
+nbconvert==7.16.*
+requests
